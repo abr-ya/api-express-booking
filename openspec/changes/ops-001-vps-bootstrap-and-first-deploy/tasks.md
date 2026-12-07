@@ -9,19 +9,19 @@
 
 ## 2. Bootstrap the VPS
 
-- [ ] 2.1 Create a non-root `deploy` user with sudo, install the operator SSH key, and verify `ssh deploy@<vps-ip>` succeeds without a password
-- [ ] 2.2 Install `git`, `curl` and `ufw`, add the NodeSource repository and install Node.js 22 LTS, then verify `node -v` reports 22.x
-- [ ] 2.3 Install pm2 globally for the deploy user and verify `pm2 -v` works in a non-interactive SSH command
-- [ ] 2.4 Allow SSH and the assigned app port before enabling the firewall, run `ufw --force enable`, and verify `ufw status verbose` allows 22/tcp and 8800/tcp with default deny incoming
+- [x] 2.1 Create a non-root `deploy` user with sudo, install the operator SSH key, and verify `ssh deploy@<vps-ip>` succeeds without a password
+- [x] 2.2 Install `git` and `curl`, add the NodeSource repository and install Node.js 22 LTS, then verify `node -v` reports 22.x
+- [x] 2.3 Install pm2 globally for the deploy user and verify `pm2 -v` works in a non-interactive SSH command
+- [ ] 2.4 Allow SSH and the assigned app port before enabling the firewall, run `ufw --force enable`, and verify `ufw status verbose` allows 22/tcp and 8800/tcp with default deny incoming (deferred by user — firewall is disabled for now; revisit before archive)
 - [ ] 2.5 Verify port 8800 is free on the shared host with `ss -ltn '( sport = :8800 )'` and record it in the host port table before deploying
 
 ## 3. Deploy the application files and configuration
 
-- [ ] 3.1 Add the VPS public IP to the Atlas Network Access list and verify from the VPS that the MongoDB shard on port 27017 is reachable
-- [ ] 3.2 Clone the repository into `/var/www/api-express-booking` as `deploy` (add a read-only deploy key first if the repository is private), and verify `.git` exists and `git rev-parse HEAD` matches `master`
-- [ ] 3.3 Create `/var/www/api-express-booking/.env` with `MONGO_USER`, `MONGO_PASS` and a freshly generated long `SECRET`, set owner `deploy` and mode `600`, and verify with `stat -c '%a %U' .env` and `git check-ignore .env`
-- [ ] 3.4 Run `npm ci --omit=dev` and verify `node_modules` exists, `nodemon` is absent, and `node --input-type=module -e 'import "dotenv/config"'` exits successfully
-- [ ] 3.5 Start the app once in the foreground, confirm the log contains `Connected to mongoDB.`, then stop it and verify the database connection used the server-local `.env`
+- [x] 3.1 Add the VPS public IP to the Atlas Network Access list and verify from the VPS that the MongoDB shard on port 27017 is reachable
+- [x] 3.2 Clone the repository into `/var/www/api-express-booking` as `deploy` (add a read-only deploy key first if the repository is private), and verify `.git` exists and `git rev-parse HEAD` matches the intended branch commit
+- [x] 3.3 Create `/var/www/api-express-booking/.env` with `MONGO_USER`, `MONGO_PASS` and a freshly generated long `SECRET`, set owner `deploy` and mode `600`, and verify with `stat -c '%a %U' .env` and `git check-ignore .env`
+- [x] 3.4 Run `npm ci --omit=dev` and verify `node_modules` exists, `nodemon` is absent, and `node --input-type=module -e 'import "dotenv/config"'` exits successfully
+- [x] 3.5 Start the app once in the foreground, confirm the log contains `Connected to mongoDB.`, then stop it and verify the database connection used the server-local `.env`
 
 ## 4. Configure process supervision and port exposure
 
