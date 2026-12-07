@@ -159,3 +159,20 @@ If the server has crashed (port 8800 is not listening), `nodemon` will not resta
 - If `MONGO_URI` is added, keep backward compatibility with `MONGO_USER`/`MONGO_PASS` or update the README along with the code.
 - Keep the route/controller/model separation and prefer focused fixes over broad refactors; reuse the existing helpers (`createError`) unless the architecture is being changed on purpose.
 - Be careful not to overwrite unrelated user changes in this repo.
+
+## 10. OpenSpec workflow and backlog
+
+- OpenSpec is initialized in `openspec/` (`config.yaml`, `specs/`, `changes/`).
+- `openspec/specs/` describes current behavior; `openspec/changes/` holds work in
+  flight; `openspec/changes/archive/` holds completed changes.
+- `openspec/backlog.md` is a planning index for **proposed** work. It is not an
+  OpenSpec artifact and is not read by the CLI.
+- Before proposing work: check the backlog, use its lowest unused ID for the
+  matching prefix (`feature-`, `bug-`, `refactor-`, `research-`, `ops-`), and keep
+  the same kebab name for the change directory, git branch, and proposal title.
+- Update the backlog row to `In Progress` only when the change directory exists,
+  and to `Done` only after archiving. `openspec list` is authoritative for what is
+  active; fix the backlog if they disagree.
+- Do not duplicate README/AGENTS/spec content in the backlog. Requirements, design,
+  and tasks belong in the OpenSpec change artifacts.
+

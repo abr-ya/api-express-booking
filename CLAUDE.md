@@ -16,4 +16,4 @@ Project instructions for Claude Code. **The single source of truth is `AGENTS.md
 - **The `@AGENTS.md` import is relative** to the directory of `CLAUDE.md`, i.e. the project root. There is no need to change the path.
 - **No duplication.** With an `@`-import the contents of `AGENTS.md` are substituted once, not read both by the import and separately.
 - **A missing import is skipped silently** — if `AGENTS.md` is renamed or deleted, the file simply stops being loaded with no explicit error. Check that it is still there if the instructions "disappear".
-- **Project memory.** `AGENTS.md` and `README.md` are currently untracked by git. Before pushing changes, make sure `git status` shows the expected set of files — otherwise the documentation never reaches the repository.
+- **Project memory.** `AGENTS.md`, `README.md`, and this file are tracked by git and committed. Before pushing changes, make sure `git status` shows the expected set of files — otherwise new documentation never reaches the repository.
