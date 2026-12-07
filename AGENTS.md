@@ -180,3 +180,23 @@ If the server has crashed (port 8800 is not listening), `nodemon` will not resta
 - Do not duplicate README/AGENTS/spec content in the backlog. Requirements, design,
   and tasks belong in the OpenSpec change artifacts.
 
+## 11. Production VPS
+
+- Host: `paris26`, Ubuntu 24.04.5 LTS, x86_64; shared with other applications.
+- Service account: `deploy` (NOPASSWD sudo, SSH key only). App path:
+  `/var/www/api-express-booking`.
+- Runtime: Node.js 22.23.5, npm 10.9.9, pm2 7.1.4. Process name: `booking-api`.
+- App branch on the host: `ops-001-vps-bootstrap-and-first-deploy` until merged.
+- Exposure: direct HTTP on port `8800`; no nginx, reverse proxy or redirect.
+- Port table: `22/tcp` → sshd; `8800/tcp` → `booking-api`.
+- Runtime config: server-local `.env` (`deploy:deploy`, mode `600`). Local
+  `.env.deploy` stores host/user/key/path and is git-ignored; tracked docs use
+  `<vps-ip>` placeholders.
+- Atlas: a real query from the VPS succeeds, so the cluster's Network Access
+  already permits this host; no extra allowlist entry was needed.
+- pm2 startup unit `pm2-deploy` is enabled and `pm2 save` has run. A reboot has
+  **not** been performed yet, so boot survival is not confirmed.
+- `ufw` is not installed/enabled yet (deferred): port `8800` is publicly reachable.
+- Deploy, update, smoke-check and rollback commands live in `README.md`
+  ("Production deployment (VPS)").
+
