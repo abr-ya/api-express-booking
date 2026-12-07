@@ -2,10 +2,10 @@
 
 ## 1. Prepare the repository
 
-- [ ] 1.1 Stop ignoring `package-lock.json`, commit the generated lockfile, and verify `git ls-files package-lock.json` lists it and a clean checkout can run `npm ci`
-- [ ] 1.2 Move `nodemon` to `devDependencies`, run `npm install` to refresh the lockfile, and verify `npm ls nodemon --omit=dev` reports no runtime dependency
-- [ ] 1.3 Confirm the app keeps its existing `app.listen(8800)` binding, start it locally, and verify `curl -fsS http://127.0.0.1:8800/api/products` returns HTTP 200 and `ss -ltn` shows the port is bound
-- [ ] 1.4 Commit and push the repository changes, then verify `git status` is clean and `git log origin/master..HEAD` is empty
+- [x] 1.1 Stop ignoring `package-lock.json`, commit the generated lockfile, and verify `git ls-files package-lock.json` lists it and a clean checkout can run `npm ci`
+- [x] 1.2 Move `nodemon` to `devDependencies`, run `npm install` to refresh the lockfile, and verify `npm ls nodemon --omit=dev` reports no runtime dependency
+- [x] 1.3 Confirm the app keeps its existing `app.listen(8800)` binding, start it locally, and verify `curl -fsS http://127.0.0.1:8800/api/products` returns HTTP 200 and `ss -ltn` shows the port is bound
+- [x] 1.4 Commit the repository changes (do not push unless asked), then verify `git status` is clean and `package-lock.json` is tracked
 
 ## 2. Bootstrap the VPS
 
