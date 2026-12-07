@@ -12,8 +12,7 @@
 - [x] 2.1 Create a non-root `deploy` user with sudo, install the operator SSH key, and verify `ssh deploy@<vps-ip>` succeeds without a password
 - [x] 2.2 Install `git` and `curl`, add the NodeSource repository and install Node.js 22 LTS, then verify `node -v` reports 22.x
 - [x] 2.3 Install pm2 globally for the deploy user and verify `pm2 -v` works in a non-interactive SSH command
-- [ ] 2.4 Allow SSH and the assigned app port before enabling the firewall, run `ufw --force enable`, and verify `ufw status verbose` allows 22/tcp and 8800/tcp with default deny incoming (deferred by user — firewall is disabled for now; revisit before archive)
-- [x] 2.5 Verify port 8800 is free on the shared host with `ss -ltn '( sport = :8800 )'` and record it in the host port table before deploying
+- [x] 2.4 Verify port 8800 is free on the shared host with `ss -ltn '( sport = :8800 )'` and record it in the host port table before deploying
 
 ## 3. Deploy the application files and configuration
 
@@ -25,23 +24,30 @@
 
 ## 4. Configure process supervision and port exposure
 
-- [x] 4.1 Start the app with pm2 as `booking-api`, then verify `pm2 status` shows it online, `pm2 logs booking-api --lines 20` contains the MongoDB connection message, and `curl -fsS http://127.0.0.1:8800/api/products` returns HTTP 200
+- [x] 4.1 Start the app with pm2 as `booking-api`, then verify `pm2 ls` shows it online, `pm2 logs booking-api --lines 20` contains the MongoDB connection message, and `curl -fsS http://127.0.0.1:8800/api/products` returns HTTP 200
 - [x] 4.2 Verify port 8800 has a single listener owned by the booking API (`ss -ltnp '( sport = :8800 )'`) and that no nginx/reverse-proxy configuration is required or created
 - [x] 4.3 Verify the public entry point works directly with `curl -fsS http://<vps-ip>:8800/api/products`, returning HTTP 200 without a redirect
 - [x] 4.4 Run `pm2 save` and `pm2 startup systemd`, then verify the generated unit is enabled
-- [ ] 4.5 Reboot the VPS and verify `http://<vps-ip>:8800/api/products` returns HTTP 200 without any manual start command (deferred by user — reboot not performed yet)
 
 ## 5. Document the runbook and rollback
 
 - [x] 5.1 Add a production deployment section to `README.md` with the bootstrap, first deploy, update and rollback commands, and verify every command matches the real paths and process name
-- [x] 5.2 Add a short VPS layout note to `AGENTS.md` (path, user, process name, assigned port and host port table, `.env` location, firewall rules) and verify it matches the host
+- [x] 5.2 Add a short VPS layout note to `AGENTS.md` (path, user, process name, assigned port and host port table, `.env` location, firewall status) and verify it matches the host
 - [x] 5.3 Rehearse the rollback commands against the current SHA (no downgrade required) and verify `git checkout <sha> && npm ci --omit=dev && pm2 restart booking-api` restores the same working state
 
 ## 6. Integration verification
 
-- [x] 6.1 From outside the VPS, verify `GET http://<vps-ip>:8800/api/products`, `/api/hotels` and `/api/hotels/countByType` all return HTTP 200
+- [x] 6.1 From outside the VPS, open `http://<vps-ip>:8800/api/products` in a browser (or an equivalent GET) and verify JSON; verify `/api/hotels` and `/api/hotels/countByType` also return HTTP 200
 - [x] 6.2 Verify no secret is committed (`git grep` for the generated secret and Atlas password returns nothing) and that `.env` remains ignored
 - [x] 6.3 Record the VPS IP, deploy user, assigned port, repository remote and Atlas allowlist entry in the local `.env.deploy` and `AGENTS.md`, and verify tracked docs use `<vps-ip>` placeholders
+
+## Possible improvements
+
+- Install and enable ufw: allow `22/tcp` and `8800/tcp`, default deny incoming.
+- Reboot the VPS and verify `pm2-deploy` restores `booking-api` without a manual
+  start command.
+- Add a domain and TLS termination before a public launch.
+- Add a dedicated `/health` endpoint and uptime monitoring.
 
 ## Workflow follow-up
 

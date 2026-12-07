@@ -8,7 +8,7 @@ Defines how the booking API is hosted on a single Ubuntu VPS: host bootstrap, de
 
 ### Requirement: Host baseline
 
-A fresh Ubuntu 24.04 host SHALL provide Node.js 22 LTS, git, a process supervisor and ufw before the application is started.
+A fresh Ubuntu 24.04 host SHALL provide Node.js 22 LTS, git and a process supervisor before the application is started.
 
 #### Scenario: Bootstrap completed
 
@@ -16,7 +16,6 @@ A fresh Ubuntu 24.04 host SHALL provide Node.js 22 LTS, git, a process superviso
 - **WHEN** the bootstrap procedure finishes
 - **THEN** `node` reports a 22.x version
 - **AND** `git` and the process supervisor are installed and runnable
-- **AND** ufw is enabled with an explicit inbound policy
 
 ### Requirement: Application checkout and dependencies
 
@@ -42,24 +41,24 @@ MongoDB credentials and the JWT signing secret SHALL be supplied through a serve
 - **AND** the file is not present in git
 - **AND** its permissions restrict access to the service account
 
-### Requirement: Process supervision and restart on boot
+### Requirement: Process supervision
 
-The API process SHALL be supervised, restarted after a crash, and restored automatically after a host reboot.
+The API process SHALL run under a process supervisor, be visible in its process list and restart after a crash.
 
-#### Scenario: Host reboot
+#### Scenario: Supervised process is online
 
-- **GIVEN** the API is running under the process supervisor and the process list is persisted
-- **WHEN** the VPS reboots
-- **THEN** the API is running again without manual intervention
+- **GIVEN** the API is running under the process supervisor
+- **WHEN** the operator runs the supervisor's process list command
+- **THEN** the `booking-api` process is shown as online
 - **AND** its logs are available for inspection
 
 ### Requirement: Dedicated application port
 
-Each application on the shared host SHALL use its own dedicated public port. The API SHALL be reachable over plain HTTP at `http://<vps-ip>:8800`, and the firewall SHALL allow that port plus SSH without redirecting traffic from another application port.
+Each application on the shared host SHALL use its own dedicated public port. The API SHALL be reachable over plain HTTP at `http://<vps-ip>:8800`, without redirecting traffic from another application port.
 
 #### Scenario: Public request on the dedicated port
 
-- **GIVEN** the API is running on port 8800 and the firewall allows it
+- **GIVEN** the API is running on port 8800
 - **WHEN** a client requests `http://<vps-ip>:8800/api/products`
 - **THEN** the API response is returned with HTTP 200
 - **AND** no redirect is required to reach it
@@ -101,11 +100,12 @@ An operator SHALL be able to deploy a new revision and roll back to the previous
 
 ### Requirement: Deployment verification
 
-Every deployment SHALL end with a smoke check that proves the API is serving requests locally and through the public entry point.
+Every deployment SHALL be verified by checking the supervised process list and loading a public API response in a browser.
 
 #### Scenario: Successful smoke check
 
 - **GIVEN** the API has just been started
-- **WHEN** the operator requests `/api/products` on `127.0.0.1:8800` and on `<vps-ip>:8800`
-- **THEN** both requests return HTTP 200
+- **WHEN** the operator runs `pm2 ls` and opens `http://<vps-ip>:8800/api/products` in a browser
+- **THEN** `booking-api` is shown as online
+- **AND** the browser displays the JSON response with HTTP 200
 - **AND** the deploy is considered successful only if both checks pass

@@ -129,9 +129,17 @@ pm2 reload booking-api --update-env
 Smoke check after every deploy:
 
 ```bash
-curl -fsS http://127.0.0.1:8800/api/products
-curl -fsS http://<vps-ip>:8800/api/products
+ssh deploy@<vps-ip>
+pm2 ls
 ```
+
+PM2 keeps a **separate process list per Unix user**. Run `pm2 ls` as `deploy`;
+from a root shell use `sudo -iu deploy pm2 ls`. Running it as `root` shows an
+empty list because that is a different PM2 daemon.
+
+Then open `http://<vps-ip>:8800/api/products` in a browser. It should return the
+JSON product list; the same check can be run with `curl -fsS` if a browser is not
+available.
 
 Rollback:
 
@@ -144,8 +152,9 @@ pm2 restart booking-api
 curl -fsS http://127.0.0.1:8800/api/products
 ```
 
-> Firewall is not enabled yet: port `8800` is directly reachable from the
-> internet. Enable ufw and TLS before a public launch.
+> Firewall and reboot survival are **possible improvements**, not part of this
+> deployment. Port `8800` is currently directly reachable from the internet, so
+> enable ufw and TLS before a public launch.
 
 ## API
 

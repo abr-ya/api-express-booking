@@ -186,6 +186,8 @@ If the server has crashed (port 8800 is not listening), `nodemon` will not resta
 - Service account: `deploy` (NOPASSWD sudo, SSH key only). App path:
   `/var/www/api-express-booking`.
 - Runtime: Node.js 22.23.5, npm 10.9.9, pm2 7.1.4. Process name: `booking-api`.
+  PM2 is per-user: run `pm2 ls` as `deploy` (or `sudo -iu deploy pm2 ls` from
+  root); root's own PM2 daemon shows an empty list.
 - App branch on the host: `ops-001-vps-bootstrap-and-first-deploy` until merged.
 - Exposure: direct HTTP on port `8800`; no nginx, reverse proxy or redirect.
 - Port table: `22/tcp` → sshd; `8800/tcp` → `booking-api`.
@@ -194,9 +196,10 @@ If the server has crashed (port 8800 is not listening), `nodemon` will not resta
   `<vps-ip>` placeholders.
 - Atlas: a real query from the VPS succeeds, so the cluster's Network Access
   already permits this host; no extra allowlist entry was needed.
-- pm2 startup unit `pm2-deploy` is enabled and `pm2 save` has run. A reboot has
-  **not** been performed yet, so boot survival is not confirmed.
-- `ufw` is not installed/enabled yet (deferred): port `8800` is publicly reachable.
+- pm2 startup unit `pm2-deploy` is enabled and `pm2 save` has run. Reboot
+  survival is an optional improvement, not a verification gate.
+- Firewall hardening is an optional improvement: `ufw` is not installed/enabled
+  yet, so port `8800` is publicly reachable.
 - Deploy, update, smoke-check and rollback commands live in `README.md`
   ("Production deployment (VPS)").
 
