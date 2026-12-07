@@ -1,160 +1,234 @@
-# API Express Booking
+# api-express-booking
 
-REST API for a booking application built with Express and MongoDB.
+REST API for a hotel booking service — a training analogue of Booking.com.
+It lets you search hotels, browse rooms, book them, and lets an administrator manage hotels, rooms, and products.
+
+## Features
+
+- **Users**: registration, login by username/password, JWT authorization.
+- **Hotels**: search with filters by city, price, and other fields, counters by city and by type, a hotel together with its rooms.
+- **Rooms**: CRUD, linking to a hotel, booking dates.
+- **Products**: a simple catalogue (name, price, image).
+- **Roles**: regular user and administrator (the `isAdmin` flag).
 
 ## Stack
 
-- Node.js
-- Express 4
-- MongoDB + Mongoose
-- JWT authentication
-- bcryptjs for password hashing
-- cookie-parser for cookie handling
-- cors
-- dotenv
-- nodemon for development
+| Layer | Technology |
+|---|---|
+| Runtime | Node.js (ESM, `"type": "module"`) |
+| HTTP | Express 4 |
+| Database | MongoDB + Mongoose 8 |
+| Authorization | JWT (`jsonwebtoken`), passwords — `bcryptjs` |
+| Misc | `cors`, `cookie-parser`, `dotenv` |
+| Dev | `nodemon` |
 
-## Quick Start
+## Quick start
 
-Install dependencies:
+### 1. Requirements
+
+- Node.js 18+ (the project was written against 20–24)
+- Access to MongoDB (MongoDB Atlas or a local server)
+
+### 2. Install
 
 ```bash
 npm install
+# or
+yarn
 ```
 
-Create a `.env` file using `.env.spec` as an example:
+### 3. Environment variables
+
+Copy the template and fill in the values:
+
+```bash
+cp .env.spec .env
+```
 
 ```env
-MONGO_USER=your_mongo_user
-MONGO_PASS=your_mongo_password
-SECRET=your_jwt_secret
+MONGO_USER=<MongoDB user>
+MONGO_PASS=<MongoDB password>
+SECRET=<secret used to sign JWTs>
 ```
 
-Start in development mode:
+> `SECRET` — any sufficiently long string, e.g. the output of `openssl rand -hex 32`.
+
+### 4. Database
+
+**Important:** the MongoDB host is hardcoded in `index.js`:
+
+```js
+mongodb+srv://${MONGO_USER}:${MONGO_PASS}@cluster0.4ajdzvq.mongodb.net/
+```
+
+The author's Atlas cluster is still up and reachable (verified 2026-12-07: the SRV record resolves and `mongoose.connect` succeeds), so in most cases it is enough to put your own database user credentials into `.env`. If you want to run against your own cluster instead, **replace the connection string** in `index.js`, or move it into a `MONGO_URI` environment variable.
+
+For a local MongoDB the line becomes:
+
+```js
+const mongo_url = "mongodb://127.0.0.1:27017/booking";
+```
+
+### 5. Run
 
 ```bash
-npm run dev
+npm run dev    # nodemon, auto-restart
+npm start      # plain run
 ```
 
-Start with Node.js:
+The server comes up on **http://localhost:8800**.
 
-```bash
-npm start
+## API
+
+The base prefix is `/api`. Authorization uses the header:
+
+```
+Authorization: Bearer <token>
 ```
 
-By default, the server runs at:
+or the `access_token` cookie (the server sets it itself on login).
+On registration and login the token is also returned in the response body — it is more convenient to use it in the header.
 
-```text
-http://localhost:8800
-```
+### Authentication
 
-## Architecture
+| Method | Path | Access | Body / parameters |
+|---|---|---|---|
+| POST | `/api/auth/register` | open | `username`, `email`, `password`, optionally `country`, `img`, `city`, `phone` |
+| POST | `/api/auth/login` | open | `username`, `password` |
 
-```text
-index.js                 # entry point, middleware, routes, and MongoDB connection
-routes/                  # Express routes
-controllers/             # request handlers
-models/                  # Mongoose models
-utils/                   # auth/error helpers
-```
+Registration/login response (`201` / `200`):
 
-Main request flow:
-
-```text
-client -> route -> controller -> model -> MongoDB
-```
-
-## Main Endpoints
-
-### Auth
-
-```http
-POST /api/auth/register
-POST /api/auth/login
+```json
+{
+  "details": { "id": "...", "email": "...", "username": "..." },
+  "isAdmin": false,
+  "token": "eyJhbGciOi..."
+}
 ```
 
 ### Users
 
-```http
-GET    /api/users/:id
-PUT    /api/users/:id
-DELETE /api/users/:id
-```
+| Method | Path | Access | Description |
+|---|---|---|---|
+| GET | `/api/users/:id` | token | get a user |
+| PUT | `/api/users/:id` | token | update a user (no password/`__v` in the response) |
+| DELETE | `/api/users/:id` | token | delete a user |
 
-These routes use JWT user verification.
+`GET /api/users/` is a placeholder that returns the plain text `Hello from Users!` — there is no user listing endpoint.
 
 ### Hotels
 
-```http
-GET    /api/hotels
-GET    /api/hotels/:id
-GET    /api/hotels/with-rooms/:id
-GET    /api/hotels/countByCity?cities=moscow,paris,london
-GET    /api/hotels/countByType
-POST   /api/hotels
-PUT    /api/hotels/:id
-DELETE /api/hotels/:id
-```
+| Method | Path | Access | Description |
+|---|---|---|---|
+| GET | `/api/hotels` | open | hotel list with filters |
+| GET | `/api/hotels/:id` | open | one hotel |
+| GET | `/api/hotels/with-rooms/:id` | open | hotel + its rooms |
+| GET | `/api/hotels/countByCity?cities=paris,london` | open | hotel count per city (array of numbers) |
+| GET | `/api/hotels/countByType` | open | count per type + images |
+| POST | `/api/hotels` | admin | create a hotel |
+| PUT | `/api/hotels/:id` | admin | update a hotel |
+| DELETE | `/api/hotels/:id` | admin | delete a hotel |
 
-Creating, updating, and deleting hotels require an admin JWT.
-
-`GET /api/hotels` supports filtering with query parameters, for example:
-
-```http
-GET /api/hotels?city=moscow&min=100&max=500&limit=10
-```
+Search filters: `min`, `max` (price), `limit`, `city`, plus any other model field, e.g. `?type=hotel&featured=true`.
+The list is returned as `{ id, ...hotelFields }` — without `_id` and `__v`.
 
 ### Rooms
 
-```http
-GET    /api/rooms
-GET    /api/rooms/:id
-POST   /api/rooms/:hotelid
-PUT    /api/rooms/:id
-PUT    /api/rooms/booking/:id
-DELETE /api/rooms/:id/:hotelid
+| Method | Path | Access | Description |
+|---|---|---|---|
+| GET | `/api/rooms` | open | all rooms |
+| GET | `/api/rooms/:id` | open | one room |
+| POST | `/api/rooms/:hotelid` | admin | create a room and link it to a hotel |
+| PUT | `/api/rooms/:id` | admin | update a room |
+| PUT | `/api/rooms/booking/:id` | open | book dates |
+| DELETE | `/api/rooms/:id/:hotelid` | admin | delete a room and unlink it from the hotel |
+
+Booking takes the `id` of a specific physical room (`roomNumbers._id`) and the body:
+
+```json
+{ "dates": ["2026-12-10", "2026-12-11"] }
 ```
 
-Creating, updating, and deleting rooms require an admin JWT. Date booking is available through `/api/rooms/booking/:id`.
+The dates are appended to `bookedDates` without any overlap check.
 
 ### Products
 
-```http
-GET  /api/products
-POST /api/products
+| Method | Path | Access | Description |
+|---|---|---|---|
+| GET | `/api/products` | open | product list |
+| POST | `/api/products` | admin | create a product (`name`, `price`, `image`) |
+
+## Examples
+
+### Register and log in
+
+```bash
+curl -X POST http://localhost:8800/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"username":"ivan","email":"ivan@example.com","password":"secret123"}'
+
+curl -X POST http://localhost:8800/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"ivan","password":"secret123"}'
 ```
 
-Creating a product requires an admin JWT.
+### Search hotels
 
-## ENV
+```bash
+curl "http://localhost:8800/api/hotels?city=Paris&min=50&max=300&limit=10"
 
-Required variables:
-
-| Variable | Description |
-| --- | --- |
-| `MONGO_USER` | MongoDB Atlas user |
-| `MONGO_PASS` | MongoDB Atlas password |
-| `SECRET` | secret used to sign JWT tokens |
-
-The MongoDB URL is assembled in `index.js` from `MONGO_USER`, `MONGO_PASS`, and a hardcoded Atlas cluster host.
-
-## Authentication
-
-After login/register, the API returns a JWT in JSON and sets the `access_token` cookie.
-
-Protected routes read the token from:
-
-```http
-Authorization: Bearer <token>
+curl "http://localhost:8800/api/hotels/countByCity?cities=paris,london,berlin"
 ```
 
-or from the cookie:
+> `countByCity` capitalizes only the first letter of each city, so the names must match the database exactly. Calling it without the `cities` parameter crashes the server process — see `AGENTS.md`.
 
-```text
-access_token=<token>
+### Create a hotel (admin)
+
+```bash
+curl -X POST http://localhost:8800/api/hotels \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <token>" \
+  -d '{
+    "name": "Grand Hotel",
+    "type": "hotel",
+    "city": "Paris",
+    "address": "1 Rue de Rivoli",
+    "distance": "500m from center",
+    "title": "Grand Hotel",
+    "desc": "Cozy hotel downtown",
+    "cheapestPrice": 120,
+    "rating": 9.1
+  }'
 ```
 
-## Update To TypeScript
+## Error format
+
+All errors arrive in a single shape:
+
+```json
+{
+  "success": false,
+  "status": 404,
+  "message": "User not found!",
+  "stack": "..."
+}
+```
+
+`stack` is always included — it should be turned off in production.
+
+## Limitations
+
+The project is a training exercise, so it has known quirks:
+
+- roles are not actually checked: any valid token is enough for the admin routes (details in `AGENTS.md`);
+- registration accepts `isAdmin` from the request body;
+- `GET /api/users/:id` returns the password hash;
+- changing the password through `PUT /api/users/:id` does not hash the new password;
+- booking does not check whether the dates are already taken;
+- JWT without an expiry;
+- no input validation, no tests, no rate limiting.
+
+## Update to TypeScript
 
 Recommended migration plan:
 
@@ -222,3 +296,27 @@ npm run dev
 ```
 
 Expected complexity: low to medium. The project is small and already split into clear `routes`, `controllers`, `models`, and `utils` layers, so the migration can be done incrementally.
+
+## Project structure
+
+```
+├── index.js              # entry point: express, MongoDB, routes, error handler
+├── routes/               # endpoint definitions
+├── controllers/          # business logic
+├── models/               # Mongoose schemas (User, Hotel, Room, Product)
+├── utils/
+│   ├── error.js          # createError(status, message)
+│   └── verifyToken.js    # JWT and role checks
+├── .env.spec             # environment variable template
+└── package.json
+```
+
+Main request flow:
+
+```text
+client -> route -> controller -> model -> MongoDB
+```
+
+## License
+
+ISC
