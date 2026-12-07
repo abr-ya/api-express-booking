@@ -162,6 +162,10 @@ If the server has crashed (port 8800 is not listening), `nodemon` will not resta
 
 ## 10. OpenSpec workflow and backlog
 
+- Follow the full operating loop in `docs/openspec-workflow.md`: branch, proposal,
+  per-stage commit approval, manual checks, archive, final branch + English summary.
+- For a first/manual server deployment, use the universal playbook in
+  `docs/manual-deployment.md`; its runbook is the input for a later automation change.
 - OpenSpec is initialized in `openspec/` (`config.yaml`, `specs/`, `changes/`).
 - `openspec/specs/` describes current behavior; `openspec/changes/` holds work in
   flight; `openspec/changes/archive/` holds completed changes.
