@@ -59,8 +59,12 @@ maintainers follow the same sequence; the user is the approval gate for commits.
 7. Propose a commit message for the planning artifacts and **wait for approval**:
 
    ```text
-   docs(openspec): add <change-id> proposal
+   docs(<area>): add <change-id> proposal
    ```
+
+   Use the affected area as the scope, not the tool name: `deploy`, `auth`,
+   `booking`, `rooms`, `api`. `openspec` is not a scope; include the change ID in
+   the subject when it helps traceability.
 
    If the user approves, commit only the change artifacts and backlog update. If
    not, edit the artifacts and propose again.
@@ -85,11 +89,15 @@ maintainers follow the same sequence; the user is the approval gate for commits.
 - Commit message examples:
 
   ```text
-  feat(<change-id>): add room availability check
-  fix(<change-id>): reject overlapping booking dates
-  ops(<change-id>): expose the API on its assigned port
-  docs(<change-id>): document the deploy runbook
+  feat(rooms): add room availability check
+  fix(booking): reject overlapping booking dates
+  ops(deploy): expose the API on its assigned port
+  docs(deploy): document the deploy runbook
   ```
+
+  The scope is the affected area (`deploy`, `auth`, `booking`, `rooms`, `api`),
+  not `openspec` and not necessarily the change ID. Put the change ID in the
+  subject or body when it helps traceability.
 
 - If the user rejects a message or the change is incomplete, edit and propose
   again. Never commit "temporarily" while approval is pending.
@@ -164,7 +172,7 @@ When every task is complete and verified:
 5. Propose the final commit message and **wait for approval**:
 
    ```text
-   docs(openspec): archive <change-id>
+   docs(<area>): archive <change-id>
    ```
 
 6. Commit after approval. Include the archived change, updated specs and backlog
