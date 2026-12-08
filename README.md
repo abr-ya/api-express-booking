@@ -78,6 +78,84 @@ npm start      # plain run
 
 The server comes up on **http://localhost:8800**.
 
+## Production deployment (VPS)
+
+Current target: a shared **Ubuntu 24.04** VPS running Node.js 22 LTS, pm2 and a
+dedicated application port. The API is exposed directly on port `8800`; there is
+no nginx, reverse proxy or port redirect.
+
+Layout:
+
+```text
+/var/www/api-express-booking   # checkout owned by the deploy user
+/home/deploy                   # service account; pm2 runs as this user
+booking-api                    # pm2 process name
+8800                           # dedicated public port
+```
+
+Runtime secrets (`MONGO_USER`, `MONGO_PASS`, `SECRET`) live in the server-local
+`.env` with mode `600`. The local `.env.deploy` file holds the VPS host, SSH user,
+key path and deploy path; it is ignored by git.
+
+First deploy on a prepared host:
+
+```bash
+ssh deploy@<vps-ip>
+sudo mkdir -p /var/www && sudo chown deploy:deploy /var/www
+git clone --branch ops-001-vps-bootstrap-and-first-deploy \
+  https://github.com/abr-ya/api-express-booking.git \
+  /var/www/api-express-booking
+cd /var/www/api-express-booking
+# create .env with MONGO_USER, MONGO_PASS and SECRET, then:
+chmod 600 .env
+npm ci --omit=dev
+pm2 start index.js --name booking-api
+pm2 save
+sudo env PATH="$PATH" pm2 startup systemd -u deploy --hp /home/deploy
+```
+
+Update an existing deployment:
+
+```bash
+ssh deploy@<vps-ip>
+cd /var/www/api-express-booking
+git fetch origin
+git checkout <branch-or-sha>
+git pull --ff-only
+npm ci --omit=dev
+pm2 reload booking-api --update-env
+```
+
+Smoke check after every deploy:
+
+```bash
+ssh deploy@<vps-ip>
+pm2 ls
+```
+
+PM2 keeps a **separate process list per Unix user**. Run `pm2 ls` as `deploy`;
+from a root shell use `sudo -iu deploy pm2 ls`. Running it as `root` shows an
+empty list because that is a different PM2 daemon.
+
+Then open `http://<vps-ip>:8800/api/products` in a browser. It should return the
+JSON product list; the same check can be run with `curl -fsS` if a browser is not
+available.
+
+Rollback:
+
+```bash
+cd /var/www/api-express-booking
+git log --oneline -5
+git checkout <previous-sha>
+npm ci --omit=dev
+pm2 restart booking-api
+curl -fsS http://127.0.0.1:8800/api/products
+```
+
+> Firewall and reboot survival are **possible improvements**, not part of this
+> deployment. Port `8800` is currently directly reachable from the internet, so
+> enable ufw and TLS before a public launch.
+
 ## API
 
 The base prefix is `/api`. Authorization uses the header:
