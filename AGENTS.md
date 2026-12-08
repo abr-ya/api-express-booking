@@ -95,6 +95,11 @@ Route order in `routes/hotels.route.js` matters: `countByCity`, `countByType`, `
 
 ## 7. Known bugs and risks
 
+Full write-ups, rough priorities and proposed fixes for these items live in
+`docs/techdebt.txt`. They are queued as `debt-` rows in the **Tech debt** table of
+`openspec/backlog.md`; promote a row to `bug-` if a published spec later makes it a
+requirement violation.
+
 1. **Roles are not checked** — see the Auth section.
 2. **`register` accepts `isAdmin`** from the body — privilege escalation.
 3. **`GET /api/users/:id` returns the password hash** (`controllers/user.js`, `getUser`). `updateUser` strips it, `getUser` does not.
@@ -172,7 +177,7 @@ If the server has crashed (port 8800 is not listening), `nodemon` will not resta
 - `openspec/backlog.md` is a planning index for **proposed** work. It is not an
   OpenSpec artifact and is not read by the CLI.
 - Before proposing work: check the backlog, use its lowest unused ID for the
-  matching prefix (`feature-`, `bug-`, `refactor-`, `research-`, `ops-`), and keep
+  matching prefix (`feature-`, `bug-`, `debt-`, `refactor-`, `research-`, `ops-`), and keep
   the same kebab name for the change directory, git branch, and proposal title.
 - Update the backlog row to `In Progress` only when the change directory exists,
   and to `Done` only after archiving. `openspec list` is authoritative for what is

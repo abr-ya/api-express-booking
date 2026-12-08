@@ -18,7 +18,9 @@ maintainers follow the same sequence; the user is the approval gate for commits.
 ## 1. Start a change
 
 1. Pick the next item from `openspec/backlog.md` and confirm the lowest unused ID
-   for its prefix (`feature-`, `bug-`, `refactor-`, `research-`, `ops-`).
+   for its prefix (`feature-`, `bug-`, `debt-`, `refactor-`, `research-`, `ops-`).
+   Use `debt-` for known gaps without a published requirement; promote the row to
+   `bug-` if a spec later makes the behavior a requirement violation.
 2. Check that the working tree is clean and that nothing else is in flight:
 
    ```bash

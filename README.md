@@ -306,6 +306,10 @@ The project is a training exercise, so it has known quirks:
 - JWT without an expiry;
 - no input validation, no tests, no rate limiting.
 
+Detailed descriptions, rough priorities and proposed fixes are in
+`docs/techdebt.txt`; the queue is the **Tech debt** table in
+`openspec/backlog.md`.
+
 ## Update to TypeScript
 
 Recommended migration plan:

@@ -1,0 +1,246 @@
+TECH DEBT — API EXPRESS BOOKING
+===============================
+
+The items below are known project problems that need to be fixed but are not yet
+tracked as separate OpenSpec requirements. Priorities are indicative: they show
+risk, not a commitment to work in that order.
+
+If a behaviour specification is published later and the code contradicts it,
+promote the item from `debt-` to `bug-`.
+
+
+debt-001 — Endpoint role guards
+-------------------------------
+Priority: Critical
+
+Problem / threat:
+`verifyUser` and `verifyAdmin` pass a callback to `verifyToken`, but
+`verifyToken` accepts only three arguments and ignores the fourth. As a result,
+the role check never runs, and any valid token can reach the admin routes. This
+is a direct privilege escalation: a regular user can manage hotels, rooms and
+products.
+
+Proposed improvement:
+Either make `verifyToken` accept and invoke the callback, or have
+`verifyUser`/`verifyAdmin` call it themselves and check `req.user.id` and
+`req.user.isAdmin` afterwards. Add integration checks for three cases: no token,
+a regular user's token, and an admin token. Responses must be 401/403 without
+leaking implementation details.
+
+
+debt-002 — isAdmin during registration
+--------------------------------------
+Priority: Critical
+
+Problem / threat:
+`register` does `new User({ ...req.body, password: hash })`, so a client can send
+`isAdmin: true` and create an administrator account on the spot. This bypasses
+the entire role model and grants full control over application data.
+
+Proposed improvement:
+Replace the spread with an explicit registration allowlist: `username`, `email`,
+`password`, `country`, `img`, `city`, `phone`. Force `isAdmin` to `false`; move
+admin creation to a separate protected flow or a seed script. Add a test proving
+that `isAdmin` in the request body is ignored.
+
+
+debt-003 — Password hash in GET /api/users/:id
+----------------------------------------------
+Priority: Critical
+
+Problem / threat:
+`getUser` returns the whole user document, including the `password` hash. Anyone
+who obtains a token can read hashes and attempt offline password cracking. In
+addition, `getUsers` is not wired to a route, but as written it would expose every
+user's hash if it were connected.
+
+Proposed improvement:
+Exclude `password`, `__v` and internal fields through a projection or a shared
+sanitiser. Apply the same treatment to `getUsers` if it remains. Add a test that
+no successful response contains `password`.
+
+
+debt-004 — Password and isAdmin updates through updateUser
+----------------------------------------------------------
+Priority: High
+
+Problem / threat:
+`updateUser` applies `$set: req.body` to every field. A new password is stored in
+plaintext, and `isAdmin` can be changed without restriction. This breaks
+authentication and lets a user raise their own privileges.
+
+Proposed improvement:
+Keep an allowlist of editable fields and forbid `isAdmin` and `_id`. If a
+password is supplied, validate and hash it the same way as during registration.
+Add tests for password changes, attempted `isAdmin` changes, and preservation of
+the old hash when no password is sent.
+
+
+debt-005 — Dead getUsers
+------------------------
+Priority: High
+
+Problem / threat:
+`getUsers` is exported from the controller but is not connected in
+`routes/users.route.js`. Today it is dead code, but if connected as written it
+would return every user together with password hashes.
+
+Proposed improvement:
+Either remove the function or wire it behind an admin guard with pagination and a
+projection that excludes `password`. Close debt-001 and debt-003 before exposing
+it. Add a test for access control and response shape.
+
+
+debt-006 — Room booking
+-----------------------
+Priority: High
+
+Problem / threat:
+`bookingRoom` requires no authentication, does not check for overlapping dates,
+and writes dates with `$push` without `$each`, so `bookedDates` receives a nested
+array. Anyone can take dates belonging to someone else or corrupt the data
+structure.
+
+Proposed improvement:
+Require authentication and a booking owner; validate the date format and order;
+use `$each`; check conflicts with existing bookings atomically. Decide separately
+how cancellation should work, and add tests for success, date conflict and
+invalid input.
+
+
+debt-007 — Bitwise min filter in getHotels
+------------------------------------------
+Priority: Medium
+
+Problem / threat:
+The filter uses `cheapestPrice: { $gte: min | 1, ... }`. Because of the bitwise
+OR, `?min=50` becomes `$gte: 51`, and a missing `min` becomes `$gte: 1`. Clients
+receive results they do not expect, and the issue is easy to miss.
+
+Proposed improvement:
+Replace it with explicit defaults and a normal comparison, parse `min` and `max`
+as numbers, and validate negative values. Preserve the current response format
+and add tests for range boundaries.
+
+
+debt-008 — countByCity crash without cities
+-------------------------------------------
+Priority: Critical
+
+Problem / threat:
+`req.query.cities.split(",")` is called outside `try`. If the parameter is
+missing, the async handler rejects its promise, Express 4 does not catch it, and
+the Node process exits. A single request without `cities` can take down the whole
+API.
+
+Proposed improvement:
+Check that `cities` exists and has the right type, and return 400 with a clear
+message. Wrap the handler in a shared try/catch or an async wrapper. Add tests
+for a missing and an empty parameter, and normalise city casing at the same time.
+
+
+debt-009 — getHotelWithRooms and a missing id
+---------------------------------------------
+Priority: Medium
+
+Problem / threat:
+`getHotelWithRooms` does not check `hotel === null`. For a non-existent id it
+throws `Cannot read properties of null`, and the client gets 500 instead of 404,
+possibly with a stack trace in the response.
+
+Proposed improvement:
+Validate the ObjectId and the hotel's presence, and return 404. For an existing
+hotel, filter out null results when loading rooms. Add tests for a missing id and
+an invalid id.
+
+
+debt-010 — createProduct and price: 0
+-------------------------------------
+Priority: Medium
+
+Problem / threat:
+The check `if (!product.name || !product.price || !product.image)` treats `0` as
+missing. A valid free product with `price: 0` cannot be created.
+
+Proposed improvement:
+Check fields for `undefined`/`null`, and validate the number and non-negativity
+separately. Add tests for `0`, a negative value and a string.
+
+
+debt-011 — Hotel and room deletion consistency
+----------------------------------------------
+Priority: High
+
+Problem / threat:
+`deleteHotel` does not delete related rooms or clean up references. `deleteRoom`
+deletes the room before updating the hotel, and a nested `catch` calls
+`next(err)` after which `res.status(200)` still runs; this can cause
+`ERR_HTTP_HEADERS_SENT`.
+
+Proposed improvement:
+Use a single operation order and a single error path. Decide explicitly what
+happens to rooms when a hotel is deleted, and update the hotel before or after
+room deletion using a transaction or compensating action. Add tests for both
+flows and for a hotel-update failure.
+
+
+debt-012 — CORS and cookie auth
+-------------------------------
+Priority: Medium
+
+Problem / threat:
+`cors()` is open to every origin and does not enable `credentials`, so
+cross-origin cookie authentication does not work. At the same time, any website
+can call the public API from a browser, which widens the attack surface.
+
+Proposed improvement:
+Make the allowed-origin list configurable through env, and enable
+`credentials: true` only if cookie auth is actually needed. Document that the
+primary auth mechanism is `Authorization: Bearer`, and add preflight checks for
+an allowed and a denied origin.
+
+
+debt-013 — No JSON 404
+----------------------
+Priority: Medium
+
+Problem / threat:
+For an unknown path, Express returns an HTML page instead of the project's JSON
+error shape. Clients cannot parse the response reliably, and the Express page
+discloses the technology stack.
+
+Proposed improvement:
+Add middleware after all routes that returns 404 in the same
+`{ success: false, status, message }` format. Add a test for an unknown path and
+verify that the response does not contain a stack trace in production mode.
+
+
+debt-014 — Request validation
+-----------------------------
+Priority: High
+
+Problem / threat:
+Apart from `createProduct`, request bodies are not validated. Hotels and users
+accept arbitrary fields, including `rooms` and `isAdmin`, as well as values of
+the wrong type. This corrupts data and makes it easier to bypass business rules.
+
+Proposed improvement:
+Introduce validation schemas for every write endpoint and allowlist the accepted
+fields. Return 400 with a list of errors and drop unknown keys. Add tests for
+extra fields, wrong types and required fields.
+
+
+debt-015 — Tests, rate limiting, helmet and JWT lifetime
+--------------------------------------------------------
+Priority: High
+
+Problem / threat:
+The project has no automated tests, so regressions are caught only manually.
+There is no rate limiting on login/register, no helmet, and no JWT expiry: tokens
+never expire and password guessing is unlimited.
+
+Proposed improvement:
+Add a test runner and integration tests for critical routes, then run them in CI.
+Introduce `expiresIn` and a token-refresh strategy, rate limiting on
+authentication, and basic security headers. Close debt-001..debt-006 with tests
+so they cannot regress.

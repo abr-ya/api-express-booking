@@ -44,7 +44,8 @@ Rules:
 Prefixes:
 
 - `feature-NNN-kebab-name` — new user-visible behavior
-- `bug-NNN-kebab-name` — incorrect behavior
+- `bug-NNN-kebab-name` — incorrect behavior against a published requirement
+- `debt-NNN-kebab-name` — known quality, security or reliability gap without a published requirement yet
 - `refactor-NNN-kebab-name` — internal change that preserves behavior
 - `research-NNN-kebab-name` — investigation or spike; may produce no code
 - `ops-NNN-kebab-name` — deployment, infrastructure, tooling
@@ -83,7 +84,7 @@ Row template:
 | `bug-001-short-name` | Proposed | Observed wrong behavior and expected behavior | `AGENTS.md` section or issue link |
 ```
 
-## Refactoring and tech debt
+## Refactoring
 
 | ID | Status | Scope | Design reference |
 |---|---|---|---|
@@ -96,7 +97,38 @@ Row template:
 ```
 
 A refactor must preserve the current API contracts. If it changes behavior, it is a
-`feature` or a `bug` instead.
+`feature`, `bug` or `debt` instead.
+
+## Tech debt
+
+Known quality, security and reliability gaps that do **not** have a published spec
+requirement yet. They still need work, but the priority is a judgement call. If a
+spec is later published and the code contradicts it, promote the row as `bug-`.
+A debt item may change behavior, so it is not a `refactor-`.
+
+| ID | Status | Scope | Details |
+|---|---|---|---|
+| `debt-001-endpoint-role-guards` | Proposed | `verifyUser`/`verifyAdmin` do not check the role; any valid token reaches admin routes | `docs/techdebt.txt` (debt-001) |
+| `debt-002-registration-isadmin` | Proposed | Registration accepts `isAdmin` from the request body and grants admin access | `docs/techdebt.txt` (debt-002) |
+| `debt-003-password-hash-exposure` | Proposed | User reads return the password hash; `getUsers` would expose every hash if wired | `docs/techdebt.txt` (debt-003) |
+| `debt-004-user-update-password-isadmin` | Proposed | User update stores a plaintext password and allows changing `isAdmin` | `docs/techdebt.txt` (debt-004) |
+| `debt-005-dead-getusers` | Proposed | Unused `getUsers` remains a latent password-hash leak | `docs/techdebt.txt` (debt-005) |
+| `debt-006-booking-auth-overlap` | Proposed | Booking has no auth or overlap check and stores a nested date array | `docs/techdebt.txt` (debt-006) |
+| `debt-007-hotels-min-bitwise` | Proposed | Hotel price filter uses `min \| 1`, producing wrong bounds | `docs/techdebt.txt` (debt-007) |
+| `debt-008-countbycity-crash` | Proposed | Missing `cities` causes an unhandled rejection that kills the process | `docs/techdebt.txt` (debt-008) |
+| `debt-009-hotel-rooms-null` | Proposed | Missing hotel in `with-rooms` returns 500 instead of 404 | `docs/techdebt.txt` (debt-009) |
+| `debt-010-product-zero-price` | Proposed | Product creation rejects the valid price `0` | `docs/techdebt.txt` (debt-010) |
+| `debt-011-delete-consistency` | Proposed | Hotel/room deletion can leave dangling references or double-send a response | `docs/techdebt.txt` (debt-011) |
+| `debt-012-cors-cookie-auth` | Proposed | CORS is open and lacks `credentials`, breaking cross-origin cookie auth | `docs/techdebt.txt` (debt-012) |
+| `debt-013-json-404` | Proposed | Unknown paths return Express HTML instead of the JSON error contract | `docs/techdebt.txt` (debt-013) |
+| `debt-014-request-validation` | Proposed | Write endpoints except products accept arbitrary fields and types | `docs/techdebt.txt` (debt-014) |
+| `debt-015-tests-security-baseline` | Proposed | No tests, rate limiting, helmet or JWT expiry | `docs/techdebt.txt` (debt-015) |
+
+Row template:
+
+```md
+| `debt-001-short-name` | Proposed | One quality/security gap | `docs/techdebt.txt` (debt-001) |
+```
 
 ## Research and spikes
 
