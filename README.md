@@ -168,8 +168,11 @@ environment secrets in the repository settings (Settings → Environments):
 | Secret | Value |
 |---|---|
 | `VPS_HOST` | VPS IP address or hostname |
-| `VPS_SSH_PRIVATE_KEY` | Private SSH key whose public key is authorized for `deploy` on the VPS |
+| `VPS_SSH_PRIVATE_KEY` | Passphrase-free private SSH key whose public key is authorized for `deploy` on the VPS |
 | `VPS_KNOWN_HOSTS` | Verified SSH host key in `known_hosts` format for `VPS_HOST` |
+
+`VPS_SSH_PRIVATE_KEY` must not require an interactive passphrase because the
+workflow connects with `BatchMode=yes`.
 
 `MONGO_USER`, `MONGO_PASS` and `SECRET` are **not** GitHub secrets: they remain
 only in the server-local `/var/www/api-express-booking/.env`. The runner gets no

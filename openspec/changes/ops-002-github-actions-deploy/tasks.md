@@ -12,12 +12,22 @@
 - [x] 2.2 Pass the triggering SHA to the remote script over SSH, require a public `/api/products` HTTP 200 JSON response, and report previous/target SHAs without runtime secrets; verify the workflow command path and a failing public check in a controlled dry run.
 - [x] 2.3 Update the README production section with `booking-prod` secret names, verified host-key setup, trigger behavior, SHA reporting and exact manual rollback commands; verify the documented commands against the implementation and current VPS layout.
 
-## 3. Production acceptance
+## 3. Manual GitHub environment setup
 
-- [ ] 3.1 Configure `booking-prod` with the VPS SSH inputs and verify the names and protection settings match the workflow.
-- [ ] 3.2 After the workflow is available on `master`, verify a guarded manual run on a non-`master` ref cannot deploy; record the observed run result in this file's verification notes.
-- [ ] 3.3 Run one authorized deployment and verify the host SHA equals the run SHA, `booking-api` is online, the public products endpoint returns HTTP 200 JSON, and the previous SHA is available for rollback. Record commands and results in this file's verification notes.
-- [ ] 3.4 Exercise the documented rollback commands against a safe revision or dry-run them without changing production; record the result and any deferred checks in the manual testing backlog.
+- [x] 3.1 Create the GitHub environment `booking-prod` (Settings → Environments) and confirm its name exactly matches the workflow.
+- [x] 3.2 Add the `booking-prod` environment secret `VPS_HOST` with the current VPS IP address or hostname (the same host used for manual deploys).
+- [x] 3.3 Verify the VPS SSH host-key fingerprint out-of-band and add it to the `booking-prod` environment secret `VPS_KNOWN_HOSTS` in `known_hosts` format.
+- [ ] 3.4 Add the `booking-prod` environment secret `VPS_SSH_PRIVATE_KEY` with a passphrase-free private key whose public key is authorized for `deploy` on the VPS; confirm the SSH login is `deploy`.
+- [ ] 3.5 Confirm `MONGO_USER`, `MONGO_PASS` and `SECRET` are not stored in GitHub environment or repository secrets and remain only in `/var/www/api-express-booking/.env` with mode `600` on the VPS.
+- [ ] 3.6 Confirm the SSH secrets are environment-scoped under `booking-prod` (not repository-level) and that their names match the workflow exactly.
+- [ ] 3.7 Configure optional `booking-prod` protection rules (required reviewers and/or deployment branches restricted to `master`), or record explicitly that protection rules are intentionally not configured.
+- [ ] 3.8 Merge and push the change to `master` so `.github/workflows/deploy-production.yml` is available on the default branch and appears in GitHub Actions.
+
+## 4. Production acceptance
+
+- [ ] 4.1 After the workflow is available on `master`, verify a guarded manual run on a non-`master` ref cannot deploy; record the observed run result in this file's verification notes.
+- [ ] 4.2 Run one authorized deployment and verify the host SHA equals the run SHA, `booking-api` is online, the public products endpoint returns HTTP 200 JSON, and the previous SHA is available for rollback. Record commands and results in this file's verification notes.
+- [ ] 4.3 Exercise the documented rollback commands against a safe revision or dry-run them without changing production; record the result and any deferred checks in the manual testing backlog.
 
 ## Workflow follow-up
 
@@ -41,4 +51,10 @@
 - YAML parsed successfully; each workflow `run` block passed `bash -n`.
 - Controlled public smoke dry run: local HTTP server returned HTTP 200 JSON on `/api/products` (step passed); unavailable endpoint made the step exit nonzero.
 - Read-only SSH check as `deploy@<vps-ip>` confirmed `/var/www/api-express-booking`, clean tracked tree, branch `ops-001-vps-bootstrap-and-first-deploy` at `1f5ccac`, Node `v22.23.5`, and pm2 process `booking-api` online.
-- Production acceptance (tasks 3.1–3.4) remains pending GitHub `booking-prod` environment setup and an authorized workflow run on `master`.
+### Manual setup progress (2026-12-20)
+
+- 3.1 `booking-prod` GitHub environment created by operator.
+- 3.2 `VPS_HOST` stored as an environment secret in `booking-prod`.
+- 3.3 `VPS_KNOWN_HOSTS` fingerprint verified out-of-band by operator and stored in `booking-prod`.
+
+- Remaining manual setup (tasks 3.4–3.8) and production acceptance (tasks 4.1–4.3) remain pending an authorized workflow run on `master`.
