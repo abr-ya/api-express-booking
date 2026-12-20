@@ -5,7 +5,9 @@
   "main": "index.js",
   "scripts": {
     "dev": "nodemon index.js",
-    "start": "node index.js"
+    "start": "node index.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "author": "abr-ya",
   "license": "ISC",
@@ -19,7 +21,9 @@
     "mongoose": "^8.1.2"
   },
   "devDependencies": {
-    "nodemon": "^3.0.3"
+    "nodemon": "^3.0.3",
+    "supertest": "^7.3.2",
+    "vitest": "^5.1.2"
   },
   "type": "module"
 }

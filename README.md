@@ -78,6 +78,33 @@ npm start      # plain run
 
 The server comes up on **http://localhost:8800**.
 
+## Tests
+
+The API has a Vitest + Supertest characterization suite. Tests import the Express
+app from `app.js` directly and do not start the production listener on port 8800.
+
+Requirements:
+
+- a local `.env` with `MONGO_USER` and `MONGO_PASS` (the same values used for
+  local startup), or set `TEST_MONGO_URI` to a dedicated test database
+  connection string;
+- the default test database is `booking_test` on the Atlas cluster. The suite
+  asserts that the connected database name contains `test` before clearing any
+  collection and refuses to run against a non-test database;
+- when `SECRET` is not set, tests use a test-only JWT signing secret.
+
+Run the suite:
+
+```bash
+npm test          # run once
+npm run test:watch # watch mode
+```
+
+Each test file connects to the test database, clears its collections between
+tests and disconnects after finishing. The initial suite characterizes products,
+auth and the global error envelope; hotels, users and rooms/booking tests are
+added in follow-up changes.
+
 ## Production deployment (VPS)
 
 Current target: a shared **Ubuntu 24.04** VPS running Node.js 22 LTS, pm2 and a
