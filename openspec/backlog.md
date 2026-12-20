@@ -67,13 +67,13 @@ when its change directory is created; the others stay `Proposed`.
 
 | Order | ID | Why this order |
 |---|---|---|
-| 1 | `ops-005-characterization-test-harness` | Pin the current API behavior with tests before dependency updates or TypeScript conversions. |
-| 2 | `ops-006-dependency-baseline-refresh` | Refresh patch/minor versions inside current majors; the tests from step 1 verify the upgrade. |
-| 3 | `ops-004-typescript-build-pipeline` | Add the TypeScript build and make production run the built artifact; carries the `deployment/vps` spec delta. |
-| 4 | `refactor-001-typescript-entrypoint` | Convert the entry point, env validation and error middleware after the build pipeline exists. |
-| 5 | `refactor-002-typescript-models` | Type the four Mongoose schemas; prerequisite for every domain controller slice. |
+| 1 | `ops-002-github-actions-deploy` | Automate the existing VPS runbook before later build changes alter the deployment path. |
+| 2 | `ops-005-characterization-test-harness` | Pin the current API behavior with tests before dependency updates or TypeScript conversions. |
+| 3 | `ops-006-dependency-baseline-refresh` | Refresh patch/minor versions inside current majors; the tests from step 2 verify the upgrade. |
+| 4 | `ops-004-typescript-build-pipeline` | Add the TypeScript build and make production run the built artifact; carries the `deployment/vps` spec delta. |
+| 5 | `refactor-001-typescript-entrypoint` | Convert the entry point, env validation and error middleware after the build pipeline exists. |
 
-After these: publish `api/auth` and promote `debt-001` to `bug-001-verify-token-role-guard`, then continue with the domain slices `refactor-003` through `refactor-007`, `refactor-008` and `refactor-009` in the order listed in `docs/typescript-migration-plan.md`.
+After these: continue with `refactor-002-typescript-models`, publish `api/auth` and promote `debt-001` to `bug-001-verify-token-role-guard`, then continue with the domain slices `refactor-003` through `refactor-007`, `refactor-008` and `refactor-009` in the order listed in `docs/typescript-migration-plan.md`.
 
 ## Features
 
@@ -173,7 +173,7 @@ recorded (in a spec, ADR, issue, or follow-up change) — not that code was ship
 | ID | Status | Scope | Design reference |
 |---|---|---|---|
 | `ops-001-vps-bootstrap-and-first-deploy` | Done | Bootstrap a fresh Ubuntu 24.04 VPS and deploy the API manually with Node 22 and pm2 on its own public port (no reverse proxy) | `openspec/changes/archive/2026-12-07-ops-001-vps-bootstrap-and-first-deploy/` |
-| `ops-002-github-actions-deploy` | Proposed | Automate the validated manual deploy through a GitHub Actions workflow and a `booking-prod` environment | `.github/workflows/`, `AGENTS.md` |
+| `ops-002-github-actions-deploy` | In Progress | Automate the validated manual deploy through a GitHub Actions workflow and a `booking-prod` environment | `openspec/changes/ops-002-github-actions-deploy/` |
 | `ops-003-domain-and-tls` | Proposed | Add a domain and TLS termination for the API, choosing per-app or shared-proxy exposure without changing app behavior | `README.md` |
 | `ops-004-typescript-build-pipeline` | Proposed | Build with tsc, run the compiled artifact in production, update the deploy runbook and the deployment spec | `docs/typescript-migration-plan.md` |
 | `ops-005-characterization-test-harness` | Proposed | Add vitest + supertest and pin the current behaviour of every endpoint before converting anything | `docs/typescript-migration-plan.md` |
