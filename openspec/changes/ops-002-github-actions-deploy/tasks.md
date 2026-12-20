@@ -17,10 +17,10 @@
 - [x] 3.1 Create the GitHub environment `booking-prod` (Settings → Environments) and confirm its name exactly matches the workflow.
 - [x] 3.2 Add the `booking-prod` environment secret `VPS_HOST` with the current VPS IP address or hostname (the same host used for manual deploys).
 - [x] 3.3 Verify the VPS SSH host-key fingerprint out-of-band and add it to the `booking-prod` environment secret `VPS_KNOWN_HOSTS` in `known_hosts` format.
-- [ ] 3.4 Add the `booking-prod` environment secret `VPS_SSH_PRIVATE_KEY` with a passphrase-free private key whose public key is authorized for `deploy` on the VPS; confirm the SSH login is `deploy`.
-- [ ] 3.5 Confirm `MONGO_USER`, `MONGO_PASS` and `SECRET` are not stored in GitHub environment or repository secrets and remain only in `/var/www/api-express-booking/.env` with mode `600` on the VPS.
-- [ ] 3.6 Confirm the SSH secrets are environment-scoped under `booking-prod` (not repository-level) and that their names match the workflow exactly.
-- [ ] 3.7 Configure optional `booking-prod` protection rules (required reviewers and/or deployment branches restricted to `master`), or record explicitly that protection rules are intentionally not configured.
+- [x] 3.4 Add the `booking-prod` environment secret `VPS_SSH_PRIVATE_KEY` with a passphrase-free private key whose public key is authorized for `deploy` on the VPS; confirm the SSH login is `deploy`.
+- [x] 3.5 Confirm `MONGO_USER`, `MONGO_PASS` and `SECRET` are not stored in GitHub environment or repository secrets and remain only in `/var/www/api-express-booking/.env` with mode `600` on the VPS.
+- [x] 3.6 Confirm the SSH secrets are environment-scoped under `booking-prod` (not repository-level) and that their names match the workflow exactly.
+- [x] 3.7 Configure optional `booking-prod` protection rules (required reviewers and/or deployment branches restricted to `master`), or record explicitly that protection rules are intentionally not configured.
 - [ ] 3.8 Merge and push the change to `master` so `.github/workflows/deploy-production.yml` is available on the default branch and appears in GitHub Actions.
 
 ## 4. Production acceptance
@@ -56,5 +56,9 @@
 - 3.1 `booking-prod` GitHub environment created by operator.
 - 3.2 `VPS_HOST` stored as an environment secret in `booking-prod`.
 - 3.3 `VPS_KNOWN_HOSTS` fingerprint verified out-of-band by operator and stored in `booking-prod`.
+- 3.4 `VPS_SSH_PRIVATE_KEY` verified non-interactive (`id -un` returned `deploy`) and stored in `booking-prod`.
+- 3.5 VPS `.env` checked as mode `600`, owner `deploy:deploy`, with `MONGO_USER`, `MONGO_PASS` and `SECRET` present; runtime secrets are absent from GitHub.
+- 3.6 `booking-prod` contains the three environment-scoped SSH secrets with exact workflow names; no repository-level duplicates.
+- 3.7 `booking-prod` deployment branches restricted to `master`; required reviewers not configured.
 
-- Remaining manual setup (tasks 3.4–3.8) and production acceptance (tasks 4.1–4.3) remain pending an authorized workflow run on `master`.
+- Remaining manual setup (task 3.8) and production acceptance (tasks 4.1–4.3) remain pending an authorized workflow run on `master`.
