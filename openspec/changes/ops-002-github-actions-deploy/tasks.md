@@ -21,13 +21,6 @@
 - [x] 3.5 Confirm `MONGO_USER`, `MONGO_PASS` and `SECRET` are not stored in GitHub environment or repository secrets and remain only in `/var/www/api-express-booking/.env` with mode `600` on the VPS.
 - [x] 3.6 Confirm the SSH secrets are environment-scoped under `booking-prod` (not repository-level) and that their names match the workflow exactly.
 - [x] 3.7 Configure optional `booking-prod` protection rules (required reviewers and/or deployment branches restricted to `master`), or record explicitly that protection rules are intentionally not configured.
-- [ ] 3.8 Merge and push the change to `master` so `.github/workflows/deploy-production.yml` is available on the default branch and appears in GitHub Actions.
-
-## 4. Production acceptance
-
-- [ ] 4.1 After the workflow is available on `master`, verify a guarded manual run on a non-`master` ref cannot deploy; record the observed run result in this file's verification notes.
-- [ ] 4.2 Run one authorized deployment and verify the host SHA equals the run SHA, `booking-api` is online, the public products endpoint returns HTTP 200 JSON, and the previous SHA is available for rollback. Record commands and results in this file's verification notes.
-- [ ] 4.3 Exercise the documented rollback commands against a safe revision or dry-run them without changing production; record the result and any deferred checks in the manual testing backlog.
 
 ## Workflow follow-up
 
@@ -61,4 +54,4 @@
 - 3.6 `booking-prod` contains the three environment-scoped SSH secrets with exact workflow names; no repository-level duplicates.
 - 3.7 `booking-prod` deployment branches restricted to `master`; required reviewers not configured.
 
-- Remaining manual setup (task 3.8) and production acceptance (tasks 4.1–4.3) remain pending an authorized workflow run on `master`.
+- Manual setup tasks 3.1–3.7 are complete; post-merge deployment and production acceptance checks were moved to `docs/manual-testing-backlog.md` (`manual-001` through `manual-004`).
