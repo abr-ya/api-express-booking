@@ -173,7 +173,7 @@ recorded (in a spec, ADR, issue, or follow-up change) — not that code was ship
 | ID | Status | Scope | Design reference |
 |---|---|---|---|
 | `ops-001-vps-bootstrap-and-first-deploy` | Done | Bootstrap a fresh Ubuntu 24.04 VPS and deploy the API manually with Node 22 and pm2 on its own public port (no reverse proxy) | `openspec/changes/archive/2026-12-07-ops-001-vps-bootstrap-and-first-deploy/` |
-| `ops-002-github-actions-deploy` | Proposed | Automate the validated manual deploy through a GitHub Actions workflow and a `booking-prod` environment | `.github/workflows/`, `AGENTS.md` |
+| `ops-002-github-actions-deploy` | Done | Automate the validated manual deploy through a GitHub Actions workflow and a `booking-prod` environment | `openspec/changes/archive/2026-12-20-ops-002-github-actions-deploy/` |
 | `ops-003-domain-and-tls` | Proposed | Add a domain and TLS termination for the API, choosing per-app or shared-proxy exposure without changing app behavior | `README.md` |
 | `ops-004-typescript-build-pipeline` | Proposed | Build with tsc, run the compiled artifact in production, update the deploy runbook and the deployment spec | `docs/typescript-migration-plan.md` |
 | `ops-005-characterization-test-harness` | Proposed | Add vitest + supertest and pin the current behaviour of every endpoint before converting anything | `docs/typescript-migration-plan.md` |
