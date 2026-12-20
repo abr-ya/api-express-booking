@@ -145,12 +145,78 @@ Rollback:
 
 ```bash
 cd /var/www/api-express-booking
+git fetch origin master
 git log --oneline -5
-git checkout <previous-sha>
+git checkout --detach <previous-sha>
 npm ci --omit=dev
 pm2 restart booking-api
 curl -fsS http://127.0.0.1:8800/api/products
 ```
+
+### Automated deployment (GitHub Actions)
+
+The workflow `.github/workflows/deploy-production.yml` automates the validated
+manual sequence. It runs on pushes to `master` and on manual
+`workflow_dispatch` runs started from `master`. A manual run from another ref is
+skipped before SSH. Production runs are serialized by a workflow concurrency
+group (`cancel-in-progress: false`), and a delayed run whose commit is no longer
+the head of `origin/master` exits without changing the host.
+
+The job uses the GitHub Actions environment **`booking-prod`**. Configure these
+environment secrets in the repository settings (Settings → Environments):
+
+| Secret | Value |
+|---|---|
+| `VPS_HOST` | VPS IP address or hostname |
+| `VPS_SSH_PRIVATE_KEY` | Private SSH key whose public key is authorized for `deploy` on the VPS |
+| `VPS_KNOWN_HOSTS` | Verified SSH host key in `known_hosts` format for `VPS_HOST` |
+
+`MONGO_USER`, `MONGO_PASS` and `SECRET` are **not** GitHub secrets: they remain
+only in the server-local `/var/www/api-express-booking/.env`. The runner gets no
+Atlas or JWT credentials.
+
+To prepare a verified host key, fetch it and compare the fingerprint with the
+value obtained from the VPS console or another trusted source before saving it as
+`VPS_KNOWN_HOSTS`:
+
+```bash
+ssh-keyscan -t ed25519 <vps-ip> > /tmp/vps_known_hosts
+ssh-keygen -lf /tmp/vps_known_hosts
+# after verifying the fingerprint, paste /tmp/vps_known_hosts into VPS_KNOWN_HOSTS
+```
+
+Protection rules on the `booking-prod` environment (for example required
+reviewers or a branch restriction to `master`) add an approval gate without
+changing the workflow. Rotate the deploy key or host key by updating the matching
+environment secret.
+
+A production run:
+
+1. checks out the workflow repository and validates the target commit SHA and
+   required environment secrets;
+2. connects to `deploy@$VPS_HOST` using strict host-key checking and streams
+   `scripts/deploy-remote.sh` over SSH;
+3. verifies the service account, `/var/www/api-express-booking`, a clean tracked
+   working tree, Node.js 22, and the available `git`/`npm`/`pm2`/`curl` commands;
+4. fetches `origin master`, requires the target commit to be the current head of
+   `origin/master`, records and prints the previous and target SHAs, and checks
+   out the exact target SHA in detached state (ignored `.env` is retained);
+5. runs `npm ci --omit=dev` and `pm2 reload booking-api --update-env`;
+6. checks the bounded local `pm2` online state and HTTP 200 JSON response from
+   `http://127.0.0.1:8800/api/products` on the VPS;
+7. checks `http://<vps-ip>:8800/api/products` from the GitHub runner and requires
+   HTTP 200 with a JSON body before reporting success.
+
+The first automated run moves the host checkout from the earlier `ops-001`
+branch to the selected `master` commit. After that, the host checkout is detached
+at the deployed SHA.
+
+A tracked working-tree change on the server blocks deployment. A failed fetch,
+install, reload, or local/public smoke check fails the workflow; the previous SHA
+is printed before mutation and in the failure output. The host checkout may stay
+at the failed revision until an operator rolls back. Use the manual rollback
+commands above with the previous SHA from the failed run, then repeat the local
+and public smoke checks. Automated rollback is intentionally not implemented.
 
 > Firewall and reboot survival are **possible improvements**, not part of this
 > deployment. Port `8800` is currently directly reachable from the internet, so

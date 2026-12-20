@@ -1,0 +1,102 @@
+name: Deploy production
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: booking-prod-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    environment: booking-prod
+    env:
+      VPS_USER: deploy
+      TARGET_SHA: ${{ github.sha }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Validate deployment inputs
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]] || {
+            echo "TARGET_SHA is not a 40-character commit SHA" >&2
+            exit 1
+          }
+          for name in VPS_HOST VPS_SSH_PRIVATE_KEY VPS_KNOWN_HOSTS; do
+            if [ -z "${!name:-}" ]; then
+              echo "Missing required booking-prod secret: $name" >&2
+              exit 1
+            fi
+          done
+
+      - name: Configure SSH
+        env:
+          VPS_SSH_PRIVATE_KEY: ${{ secrets.VPS_SSH_PRIVATE_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$VPS_SSH_PRIVATE_KEY" | tr -d '\r' > "$HOME/.ssh/vps_deploy_key"
+          chmod 600 "$HOME/.ssh/vps_deploy_key"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" | tr -d '\r' > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/known_hosts"
+
+      - name: Deploy target revision
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+        run: |
+          set -euo pipefail
+          echo "Deploying commit $TARGET_SHA to deploy@$VPS_HOST"
+          ssh \
+            -i "$HOME/.ssh/vps_deploy_key" \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o PasswordAuthentication=no \
+            -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            -o ConnectTimeout=20 \
+            "${VPS_USER}@${VPS_HOST}" \
+            "bash -s -- ${TARGET_SHA}" < scripts/deploy-remote.sh
+
+      - name: Public smoke check
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+        run: |
+          set -euo pipefail
+          url="http://${VPS_HOST}:8800/api/products"
+          body="$(mktemp)"
+          trap 'rm -f "$body"' EXIT
+          for attempt in $(seq 1 20); do
+            code="$(curl --silent --show-error --max-time 10 --output "$body" --write-out '%{http_code}' "$url" 2>/dev/null || true)"
+            if [ "$code" = "200" ] &&
+              python3 -c 'import json, sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$body" 2>/dev/null; then
+              echo "Public smoke check passed: HTTP 200 JSON from $url"
+              exit 0
+            fi
+            echo "Public smoke check attempt $attempt/20 failed (HTTP ${code:-none}); retrying"
+            if [ "$attempt" -lt 20 ]; then
+              sleep 3
+            fi
+          done
+          echo "Public smoke check failed for $url" >&2
+          exit 1
+
+      - name: Remove SSH credentials
+        if: always()
+        run: rm -f "$HOME/.ssh/vps_deploy_key" "$HOME/.ssh/known_hosts"
