@@ -312,6 +312,10 @@ Detailed descriptions, rough priorities and proposed fixes are in
 
 ## Update to TypeScript
 
+The recommended migration plan below is the original sketch. The incremental
+plan — slice by slice, with the OpenSpec specs written in parallel — is in
+[`docs/typescript-migration-plan.md`](docs/typescript-migration-plan.md).
+
 Recommended migration plan:
 
 1. Install TypeScript tooling:

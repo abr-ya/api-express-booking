@@ -60,6 +60,21 @@ Rules:
 - Keep scope to one change-sized outcome. If it cannot ship as one change, split it
   while it is still in the backlog.
 
+## Recommended next 5
+
+Working order for the next changes. Only the first item becomes `In Progress`
+when its change directory is created; the others stay `Proposed`.
+
+| Order | ID | Why this order |
+|---|---|---|
+| 1 | `ops-005-characterization-test-harness` | Pin the current API behavior with tests before dependency updates or TypeScript conversions. |
+| 2 | `ops-006-dependency-baseline-refresh` | Refresh patch/minor versions inside current majors; the tests from step 1 verify the upgrade. |
+| 3 | `ops-004-typescript-build-pipeline` | Add the TypeScript build and make production run the built artifact; carries the `deployment/vps` spec delta. |
+| 4 | `refactor-001-typescript-entrypoint` | Convert the entry point, env validation and error middleware after the build pipeline exists. |
+| 5 | `refactor-002-typescript-models` | Type the four Mongoose schemas; prerequisite for every domain controller slice. |
+
+After these: publish `api/auth` and promote `debt-001` to `bug-001-verify-token-role-guard`, then continue with the domain slices `refactor-003` through `refactor-007`, `refactor-008` and `refactor-009` in the order listed in `docs/typescript-migration-plan.md`.
+
 ## Features
 
 | ID | Status | Scope | Design reference |
@@ -88,7 +103,15 @@ Row template:
 
 | ID | Status | Scope | Design reference |
 |---|---|---|---|
-| _(empty — add refactoring rows as they are planned)_ | | | |
+| `refactor-001-typescript-entrypoint` | Proposed | Convert the entry point, env validation and error middleware to TypeScript | `docs/typescript-migration-plan.md` |
+| `refactor-002-typescript-models` | Proposed | Type the four Mongoose schemas without changing them | `docs/typescript-migration-plan.md` |
+| `refactor-003-typescript-auth-endpoints` | Proposed | Type the register/login endpoints | `docs/typescript-migration-plan.md` |
+| `refactor-004-typescript-users` | Proposed | Type the user read/update/delete endpoints | `docs/typescript-migration-plan.md` |
+| `refactor-005-typescript-hotels` | Proposed | Type the hotel list, filters, counters and with-rooms | `docs/typescript-migration-plan.md` |
+| `refactor-006-typescript-rooms` | Proposed | Type the room CRUD, hotel link and booking | `docs/typescript-migration-plan.md` |
+| `refactor-007-typescript-products` | Proposed | Type the product list and creation | `docs/typescript-migration-plan.md` |
+| `refactor-008-typescript-route-barrel` | Proposed | Convert the route barrel and the last remaining import lines | `docs/typescript-migration-plan.md` |
+| `refactor-009-typescript-strict-cleanup` | Proposed | Remove `allowJs`, enable `strict`, drop nodemon and the leftover JavaScript | `docs/typescript-migration-plan.md` |
 
 Row template:
 
@@ -152,6 +175,9 @@ recorded (in a spec, ADR, issue, or follow-up change) — not that code was ship
 | `ops-001-vps-bootstrap-and-first-deploy` | Done | Bootstrap a fresh Ubuntu 24.04 VPS and deploy the API manually with Node 22 and pm2 on its own public port (no reverse proxy) | `openspec/changes/archive/2026-12-07-ops-001-vps-bootstrap-and-first-deploy/` |
 | `ops-002-github-actions-deploy` | Proposed | Automate the validated manual deploy through a GitHub Actions workflow and a `booking-prod` environment | `.github/workflows/`, `AGENTS.md` |
 | `ops-003-domain-and-tls` | Proposed | Add a domain and TLS termination for the API, choosing per-app or shared-proxy exposure without changing app behavior | `README.md` |
+| `ops-004-typescript-build-pipeline` | Proposed | Build with tsc, run the compiled artifact in production, update the deploy runbook and the deployment spec | `docs/typescript-migration-plan.md` |
+| `ops-005-characterization-test-harness` | Proposed | Add vitest + supertest and pin the current behaviour of every endpoint before converting anything | `docs/typescript-migration-plan.md` |
+| `ops-006-dependency-baseline-refresh` | Proposed | Refresh patch/minor dependencies inside current majors; keep Express 5, Mongoose 9, bcryptjs 3 and dotenv 18 as separate changes | `package.json`, `README.md` |
 
 Row template:
 
