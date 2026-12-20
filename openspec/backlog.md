@@ -67,21 +67,20 @@ when its change directory is created; the others stay `Proposed`.
 
 | Order | ID / action | Why this order |
 |---|---|---|
-| 1 | `ops-005-characterization-test-harness` | Add vitest + supertest, the separate test database, shared helpers and conventions, plus characterization tests for products, auth and the error envelope. |
-| 2 | `ops-007-characterization-hotels-users-tests` | Extend the harness with characterization tests for hotels and users before upgrading dependencies. |
-| 3 | `ops-008-characterization-rooms-booking-tests` | Extend characterization tests to rooms, hotel linking, deletion and booking, including the current nested `bookedDates` behavior. |
-| 4 | `ops-006-dependency-baseline-refresh` | Refresh patch/minor versions inside current majors; the completed test suite verifies the upgrade. |
-| 5 | `ops-004-typescript-build-pipeline` | Add the TypeScript build and make production run the built artifact; carries the `deployment/vps` spec delta. |
-| 6 | `refactor-001-typescript-entrypoint` | Convert the entry point, env validation and error middleware after the build pipeline exists. |
-| 7 | `refactor-002-typescript-models` | Type the four Mongoose schemas; prerequisite for every domain controller slice. |
-| 8 | Publish `api/auth`, then promote `debt-001` to `bug-001-verify-token-role-guard` | Make the role-guard deviation a published requirement violation before fixing it; the TypeScript `verifyToken` conversion forces the fix. |
-| 9 | `refactor-003-typescript-auth-endpoints` | Type register/login after the models and role-guard fix are in place. |
-| 10 | `refactor-004-typescript-users` | Type user read/update/delete endpoints. |
-| 11 | `refactor-005-typescript-hotels` | Type hotel list, filters, counters and with-rooms. |
-| 12 | `refactor-006-typescript-rooms` | Type room CRUD, hotel link and booking. |
-| 13 | `refactor-007-typescript-products` | Type product list and creation. |
-| 14 | `refactor-008-typescript-route-barrel` | Convert the route barrel and remaining import lines after the domain slices. |
-| 15 | `refactor-009-typescript-strict-cleanup` | Remove `allowJs`, enable `strict`, drop nodemon and delete leftover JavaScript; update docs. |
+| 1 | `ops-007-characterization-hotels-users-tests` | Extend the harness with characterization tests for hotels and users before upgrading dependencies. |
+| 2 | `ops-008-characterization-rooms-booking-tests` | Extend characterization tests to rooms, hotel linking, deletion and booking, including the current nested `bookedDates` behavior. |
+| 3 | `ops-006-dependency-baseline-refresh` | Refresh patch/minor versions inside current majors; the completed test suite verifies the upgrade. |
+| 4 | `ops-004-typescript-build-pipeline` | Add the TypeScript build and make production run the built artifact; carries the `deployment/vps` spec delta. |
+| 5 | `refactor-001-typescript-entrypoint` | Convert the entry point, env validation and error middleware after the build pipeline exists. |
+| 6 | `refactor-002-typescript-models` | Type the four Mongoose schemas; prerequisite for every domain controller slice. |
+| 7 | Publish `api/auth`, then promote `debt-001` to `bug-001-verify-token-role-guard` | Make the role-guard deviation a published requirement violation before fixing it; the TypeScript `verifyToken` conversion forces the fix. |
+| 8 | `refactor-003-typescript-auth-endpoints` | Type register/login after the models and role-guard fix are in place. |
+| 9 | `refactor-004-typescript-users` | Type user read/update/delete endpoints. |
+| 10 | `refactor-005-typescript-hotels` | Type hotel list, filters, counters and with-rooms. |
+| 11 | `refactor-006-typescript-rooms` | Type room CRUD, hotel link and booking. |
+| 12 | `refactor-007-typescript-products` | Type product list and creation. |
+| 13 | `refactor-008-typescript-route-barrel` | Convert the route barrel and remaining import lines after the domain slices. |
+| 14 | `refactor-009-typescript-strict-cleanup` | Remove `allowJs`, enable `strict`, drop nodemon and delete leftover JavaScript; update docs. |
 
 Other proposed rows (`debt-002`–`debt-015` and `ops-003-domain-and-tls`) remain separate standalone changes and are intentionally not part of this ordered migration path.
 
@@ -186,7 +185,7 @@ recorded (in a spec, ADR, issue, or follow-up change) — not that code was ship
 | `ops-002-github-actions-deploy` | Done | Automate the validated manual deploy through a GitHub Actions workflow and a `booking-prod` environment | `openspec/changes/archive/2026-12-20-ops-002-github-actions-deploy/` |
 | `ops-003-domain-and-tls` | Proposed | Add a domain and TLS termination for the API, choosing per-app or shared-proxy exposure without changing app behavior | `README.md` |
 | `ops-004-typescript-build-pipeline` | Proposed | Build with tsc, run the compiled artifact in production, update the deploy runbook and the deployment spec | `docs/typescript-migration-plan.md` |
-| `ops-005-characterization-test-harness` | Proposed | Add vitest + supertest, a separate test database, shared helpers and conventions; pin products, auth and the error envelope | `docs/typescript-migration-plan.md` |
+| `ops-005-characterization-test-harness` | Done | Add vitest + supertest, a separate test database, shared helpers and conventions; pin products, auth and the error envelope | `openspec/changes/archive/2026-12-20-ops-005-characterization-test-harness/` |
 | `ops-006-dependency-baseline-refresh` | Proposed | Refresh patch/minor dependencies inside current majors; keep Express 5, Mongoose 9, bcryptjs 3 and dotenv 18 as separate changes | `package.json`, `README.md` |
 | `ops-007-characterization-hotels-users-tests` | Proposed | Add characterization tests for hotels (list, filters, counters, with-rooms) and users, including current behavior quirks | `docs/typescript-migration-plan.md` |
 | `ops-008-characterization-rooms-booking-tests` | Proposed | Add characterization tests for rooms CRUD/linking/deletion and booking, including the nested `bookedDates` behavior | `docs/typescript-migration-plan.md` |
